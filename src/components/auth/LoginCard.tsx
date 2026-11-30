@@ -32,7 +32,15 @@ function GoogleLogoSvg() {
   );
 }
 
-export function LoginCard() {
+interface LoginCardProps {
+  supabaseUrl?: string;
+  supabaseAnonKey?: string;
+}
+
+export function LoginCard({
+  supabaseUrl,
+  supabaseAnonKey,
+}: LoginCardProps) {
   const searchParams = useSearchParams();
   const initialError = searchParams.get("error");
   const rawNext = searchParams.get("next");
@@ -49,7 +57,7 @@ export function LoginCard() {
     setIsLoading(true);
 
     try {
-      const supabase = createClient();
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
       const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(
         nextPath
       )}`;

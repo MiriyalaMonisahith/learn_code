@@ -1,12 +1,14 @@
 import { createBrowserClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
-export function createClient() {
-  const { url, anonKey, isConfigured } = getSupabaseEnv();
+export function createClient(overrideUrl?: string, overrideAnonKey?: string) {
+  const env = getSupabaseEnv();
+  const url = overrideUrl?.trim() || env.url;
+  const anonKey = overrideAnonKey?.trim() || env.anonKey;
 
-  if (!isConfigured) {
+  if (!url.startsWith("https://") || anonKey.length <= 20) {
     throw new Error(
-      "Supabase environment variables are missing. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local."
+      "Supabase environment variables are missing. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY) to .env.local."
     );
   }
 

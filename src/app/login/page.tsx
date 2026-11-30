@@ -1,13 +1,27 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { LoginCard } from "@/components/auth/LoginCard";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: "Sign In — Supabase Google Auth",
   description: "Sign in with Google via Supabase Auth.",
 };
+
+async function LoginCardLoader() {
+  await connection();
+  const { url, anonKey, isConfigured } = getSupabaseEnv();
+
+  return (
+    <LoginCard
+      supabaseUrl={isConfigured ? url : ""}
+      supabaseAnonKey={isConfigured ? anonKey : ""}
+    />
+  );
+}
 
 export default function LoginPage() {
   return (
@@ -31,7 +45,7 @@ export default function LoginPage() {
           </div>
         }
       >
-        <LoginCard />
+        <LoginCardLoader />
       </Suspense>
     </div>
   );
