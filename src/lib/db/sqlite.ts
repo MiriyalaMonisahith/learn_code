@@ -1,12 +1,19 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import type { FileMap, SavedProgressState } from "@/types/curriculum";
 
 let sqlJsPromise: Promise<SqlJsStatic> | null = null;
 let progressDbPromise: Promise<Database> | null = null;
+let persistWarned = false;
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "fullstack-lab-data")
+  : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "fullstack-lab.sqlite");
 
 export async function getSqlJs(): Promise<SqlJsStatic> {
@@ -37,11 +44,21 @@ export async function createMemoryDatabase(): Promise<Database> {
 }
 
 function persistDatabase(db: Database): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const exported = db.export();
+    fs.writeFileSync(DB_FILE, Buffer.from(exported));
+  } catch (err) {
+    if (!persistWarned) {
+      persistWarned = true;
+      console.warn(
+        "SQLite disk persistence unavailable; continuing in memory:",
+        err instanceof Error ? err.message : err
+      );
+    }
   }
-  const exported = db.export();
-  fs.writeFileSync(DB_FILE, Buffer.from(exported));
 }
 
 function ensureProgressSchema(db: Database): void {
