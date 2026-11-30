@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 function getSafeRedirectPath(rawNext: string | null): string {
   if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
-    return "/dashboard";
+    return "/";
   }
   return rawNext;
 }

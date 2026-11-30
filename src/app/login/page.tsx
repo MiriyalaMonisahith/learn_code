@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
-import { ArrowLeft } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { LoginCard } from "@/components/auth/LoginCard";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
@@ -28,14 +27,11 @@ export default function LoginPage() {
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#0b111e] bg-grid-pattern px-4 py-12">
       <div className="pointer-events-none absolute top-0 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl" />
 
-      <div className="mb-6 w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 transition-colors hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to FullStack Builder Lab
-        </Link>
+      <div className="mb-6 flex w-full max-w-md items-center justify-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#101829]/80 px-3.5 py-1.5 text-xs font-semibold text-slate-200 shadow-sm">
+          <Terminal className="h-3.5 w-3.5 text-sky-400" />
+          <span>FullStack Builder Lab</span>
+        </div>
       </div>
 
       <Suspense

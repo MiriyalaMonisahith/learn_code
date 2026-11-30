@@ -6,21 +6,12 @@ import { Calendar, CheckCircle2, Mail, Shield, User as UserIcon } from "lucide-r
 import { signOutAction } from "@/app/dashboard/actions";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { getSupabaseEnv } from "@/lib/supabase/env";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUserProfile } from "@/lib/supabase/profile";
 
 export const metadata: Metadata = {
   title: "Dashboard — Protected Account",
   description: "Authenticated user profile dashboard powered by Supabase.",
 };
-
-interface ProfileRow {
-  id: string;
-  email: string;
-  full_name: string | null;
-  avatar_url: string | null;
-  created_at: string;
-  updated_at: string;
-}
 
 async function DashboardContent() {
   const { isConfigured } = getSupabaseEnv();
@@ -30,34 +21,13 @@ async function DashboardContent() {
     );
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) {
+  const auth = await getAuthenticatedUserProfile();
+  if (!auth) {
     redirect("/login");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, email, full_name, avatar_url, created_at, updated_at")
-    .eq("id", user.id)
-    .maybeSingle<ProfileRow>();
-
-  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
-  const fullName =
-    profile?.full_name ||
-    (typeof meta.full_name === "string" && meta.full_name) ||
-    (typeof meta.name === "string" && meta.name) ||
-    "Authenticated User";
-  const email = profile?.email || user.email || "";
-  const avatarUrl =
-    profile?.avatar_url ||
-    (typeof meta.avatar_url === "string" && meta.avatar_url) ||
-    (typeof meta.picture === "string" && meta.picture) ||
-    null;
+  const { user, summary } = auth;
+  const { fullName, email, avatarUrl, joinedAt } = summary;
 
   const initials = fullName
     .split(" ")
@@ -66,9 +36,7 @@ async function DashboardContent() {
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-  const joinedDate = new Date(
-    profile?.created_at || user.created_at
-  ).toLocaleDateString("en-US", {
+  const joinedDate = new Date(joinedAt).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   CheckCircle2,
@@ -9,7 +10,10 @@ import {
   Lock,
   Map as MapIcon,
   Sparkles,
+  User as UserIcon,
 } from "lucide-react";
+import { signOutAction } from "@/app/dashboard/actions";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { CenterEditorPane } from "@/components/CenterEditorPane";
 import { CurriculumMapModal } from "@/components/CurriculumMapModal";
 import { LanguagePrimerStudio } from "@/components/LanguagePrimerStudio";
@@ -19,6 +23,7 @@ import {
   type OutputTab,
   type RightOutputPaneHandle,
 } from "@/components/RightOutputPane";
+import type { UserProfileSummary } from "@/lib/supabase/profile";
 import type {
   ClientProjectMeta,
   ClientStepMeta,
@@ -30,9 +35,14 @@ import type {
 interface LabWorkspaceProps {
   projects: ClientProjectMeta[];
   initialProgress: SavedProgressState;
+  currentUser?: UserProfileSummary;
 }
 
-export function LabWorkspace({ projects, initialProgress }: LabWorkspaceProps) {
+export function LabWorkspace({
+  projects,
+  initialProgress,
+  currentUser,
+}: LabWorkspaceProps) {
   const [progress, setProgress] = useState<SavedProgressState>(initialProgress);
   const [activeProjectId, setActiveProjectId] = useState<number>(
     initialProgress.activeProjectId || 1
@@ -560,7 +570,7 @@ export function LabWorkspace({ projects, initialProgress }: LabWorkspaceProps) {
           </button>
         </div>
 
-        {/* Overall Mastery Progress */}
+        {/* Overall Mastery Progress & Account */}
         <div className="flex items-center gap-3">
           <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono text-slate-400">
             <span className="rounded bg-white/[0.04] border border-white/[0.07] px-2 py-0.5 text-sky-300">
@@ -581,6 +591,35 @@ export function LabWorkspace({ projects, initialProgress }: LabWorkspaceProps) {
               {completedTotal}/24
             </span>
           </div>
+
+          {currentUser && (
+            <div className="flex items-center gap-2 border-l border-white/10 pl-3">
+              <Link
+                href="/dashboard"
+                title={`Signed in as ${currentUser.email} — Open Account Dashboard`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500/40 hover:bg-sky-500/10"
+              >
+                {currentUser.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={currentUser.avatarUrl}
+                    alt={currentUser.fullName}
+                    referrerPolicy="no-referrer"
+                    className="h-4 w-4 rounded-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="h-3.5 w-3.5 text-sky-400" />
+                )}
+                <span className="hidden xl:inline max-w-[120px] truncate">
+                  {currentUser.fullName}
+                </span>
+                <span className="xl:hidden">Account</span>
+              </Link>
+              <form action={signOutAction}>
+                <SignOutButton compact />
+              </form>
+            </div>
+          )}
         </div>
       </header>
 
